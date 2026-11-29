@@ -75,11 +75,15 @@ func dakaraDelete(ctx context.Context, path string) (*http.Response, error) {
 	return dakaraSendRequest(ctx, http.MethodDelete, path, struct{}{})
 }
 
-func dakaraGet(ctx context.Context, path string, page int) (*http.Response, error) {
+func dakaraGetPage(ctx context.Context, path string, page int) (*http.Response, error) {
 	if page > 0 {
 		path = fmt.Sprintf("%s?page=%d", path, page)
 	}
 	return dakaraSendRequest(ctx, http.MethodGet, path, struct{}{})
+}
+
+func dakaraGet(ctx context.Context, path string) (*http.Response, error) {
+    return dakaraSendRequest(ctx, http.MethodGet, path, struct{}{})
 }
 
 type DakaraPagination struct {
@@ -99,10 +103,9 @@ type DakaraArtist struct {
 }
 
 func dakaraGetArtists(ctx context.Context) (map[string]*DakaraArtist, error) {
-	page := 1
 	artists := map[string]*DakaraArtist{}
 
-	resp, err := dakaraGet(ctx, "/api/library/artists/retrieve/", page)
+	resp, err := dakaraGet(ctx, "/api/library/artists/retrieve/")
 	if err != nil {
 		return nil, err
 	}
@@ -131,7 +134,7 @@ func dakaraGetWorkTypes(ctx context.Context) (map[string]*DakaraWorkType, error)
 	worktypes := map[string]*DakaraWorkType{}
 
 	for {
-		resp, err := dakaraGet(ctx, "/api/library/work-types/", page)
+		resp, err := dakaraGetPage(ctx, "/api/library/work-types/", page)
 		if err != nil {
 			return nil, err
 		}
@@ -180,13 +183,12 @@ func (w DakaraWork) HasChanged(ref MediaDB) bool {
 }
 
 func dakaraGetWorks(ctx context.Context) (map[string]map[string]*DakaraWork, error) {
-	page := 1
 	worktypes := map[string]map[string]*DakaraWork{}
 	for _, media_type := range MediaTypes {
 		worktypes[strings.ToLower(media_type.ID)] = map[string]*DakaraWork{}
 	}
 
-	resp, err := dakaraGet(ctx, "/api/library/works/retrieve/", page)
+	resp, err := dakaraGet(ctx, "/api/library/works/retrieve/")
 	if err != nil {
 		return nil, err
 	}
@@ -226,7 +228,7 @@ func dakaraGetTags(ctx context.Context) (map[string]*DakaraTag, error) {
 	worktypes := map[string]*DakaraTag{}
 
 	for {
-		resp, err := dakaraGet(ctx, "/api/library/song-tags/", page)
+		resp, err := dakaraGetPage(ctx, "/api/library/song-tags/", page)
 		if err != nil {
 			return nil, err
 		}
@@ -298,10 +300,9 @@ type DakaraSong struct {
 
 
 func dakaraGetSongs(ctx context.Context) (map[string]*DakaraSong, error) {
-	page := 1
 	songs := map[string]*DakaraSong{}
 
-	resp, err := dakaraGet(ctx, "/api/library/songs/retrieve/", page)
+	resp, err := dakaraGet(ctx, "/api/library/songs/retrieve/")
 	if err != nil {
 		return nil, err
 	}
