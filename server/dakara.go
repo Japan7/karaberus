@@ -98,36 +98,24 @@ type DakaraArtist struct {
 	SongCount int `json:"song_count"`
 }
 
-type DakaraGetArtistsResponse struct {
-	DakaraPaginatedResponse
-	Results []DakaraArtist `json:"results"`
-}
-
 func dakaraGetArtists(ctx context.Context) (map[string]*DakaraArtist, error) {
 	page := 1
 	artists := map[string]*DakaraArtist{}
 
-	for {
-		resp, err := dakaraGet(ctx, "/api/library/artists/", page)
-		if err != nil {
-			return nil, err
-		}
-		defer Closer(resp.Body)
+	resp, err := dakaraGet(ctx, "/api/library/artists/retrieve/", page)
+	if err != nil {
+		return nil, err
+	}
+	defer Closer(resp.Body)
 
-		dec := json.NewDecoder(resp.Body)
-		data := DakaraGetArtistsResponse{}
-		err = dec.Decode(&data)
-		if err != nil {
-			return nil, err
-		}
-		for _, artist := range data.Results {
-			artists[artist.Name] = &artist
-		}
-
-		if data.Pagination.Current == data.Pagination.Last {
-			break
-		}
-		page++
+	dec := json.NewDecoder(resp.Body)
+	data := []DakaraArtist{}
+	err = dec.Decode(&data)
+	if err != nil {
+		return nil, err
+	}
+	for _, artist := range data {
+		artists[artist.Name] = &artist
 	}
 
 	return artists, nil
@@ -191,11 +179,6 @@ func (w DakaraWork) HasChanged(ref MediaDB) bool {
 	return w.Title != ref.Name
 }
 
-type DakaraGetWorksResponse struct {
-	DakaraPaginatedResponse
-	Results []DakaraWork `json:"results"`
-}
-
 func dakaraGetWorks(ctx context.Context) (map[string]map[string]*DakaraWork, error) {
 	page := 1
 	worktypes := map[string]map[string]*DakaraWork{}
@@ -203,31 +186,24 @@ func dakaraGetWorks(ctx context.Context) (map[string]map[string]*DakaraWork, err
 		worktypes[strings.ToLower(media_type.ID)] = map[string]*DakaraWork{}
 	}
 
-	for {
-		resp, err := dakaraGet(ctx, "/api/library/works/", page)
-		if err != nil {
-			return nil, err
-		}
-		defer Closer(resp.Body)
+	resp, err := dakaraGet(ctx, "/api/library/works/retrieve/", page)
+	if err != nil {
+		return nil, err
+	}
+	defer Closer(resp.Body)
 
-		dec := json.NewDecoder(resp.Body)
-		data := DakaraGetWorksResponse{}
-		err = dec.Decode(&data)
-		if err != nil {
-			return nil, err
+	dec := json.NewDecoder(resp.Body)
+	data := []DakaraWork{}
+	err = dec.Decode(&data)
+	if err != nil {
+		return nil, err
+	}
+	for _, work := range data {
+		worktype_map := worktypes[work.WorkType.QueryName]
+		if worktype_map == nil {
+			continue
 		}
-		for _, work := range data.Results {
-			worktype_map := worktypes[work.WorkType.QueryName]
-			if worktype_map == nil {
-				continue
-			}
-			worktype_map[work.Title] = &work
-		}
-
-		if data.Pagination.Current == data.Pagination.Last {
-			break
-		}
-		page++
+		worktype_map[work.Title] = &work
 	}
 
 	return worktypes, nil
@@ -320,44 +296,33 @@ type DakaraSong struct {
 	DateUpdated   time.Time            `json:"date_updated"`
 }
 
-type DakaraGetSongsResponse struct {
-	DakaraPaginatedResponse
-	Results []DakaraSong `json:"results"`
-}
 
 func dakaraGetSongs(ctx context.Context) (map[string]*DakaraSong, error) {
 	page := 1
 	songs := map[string]*DakaraSong{}
 
-	for {
-		resp, err := dakaraGet(ctx, "/api/library/songs/", page)
-		if err != nil {
-			return nil, err
-		}
-		defer Closer(resp.Body)
+	resp, err := dakaraGet(ctx, "/api/library/songs/retrieve/", page)
+	if err != nil {
+		return nil, err
+	}
+	defer Closer(resp.Body)
 
-		dec := json.NewDecoder(resp.Body)
-		data := DakaraGetSongsResponse{}
-		err = dec.Decode(&data)
-		if err != nil {
-			return nil, err
+	dec := json.NewDecoder(resp.Body)
+	data := []DakaraSong{}
+	err = dec.Decode(&data)
+	if err != nil {
+		return nil, err
+	}
+	for _, song := range data {
+		if songs[song.Filename] != nil {
+    		getLogger().Printf("deleting duplicate dakara song %d (%s)", song.ID, song.Filename)
+			err = deleteDakaraSong(ctx, &song)
+			if err != nil {
+        		getLogger().Printf("failed to delete duplicate dakara song %d", song.ID)
+			}
+		} else {
+			songs[song.Filename] = &song
 		}
-		for _, song := range data.Results {
-    		if songs[song.Filename] != nil {
-        		getLogger().Printf("deleting duplicate dakara song %d (%s)", song.ID, song.Filename)
-				err = deleteDakaraSong(ctx, &song)
-				if err != nil {
-            		getLogger().Printf("failed to delete duplicate dakara song %d", song.ID)
-				}
-    		} else {
-    			songs[song.Filename] = &song
-    		}
-		}
-
-		if data.Pagination.Current == data.Pagination.Last {
-			break
-		}
-		page++
 	}
 
 	return songs, nil
