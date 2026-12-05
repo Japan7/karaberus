@@ -131,7 +131,7 @@ func (c MugenClient) SendRequest(ctx context.Context, method string, path string
 			return nil, err
 		}
 		fmt.Printf("mugen response: %+v\n%s", resp, buf[:n])
-		return nil, fmt.Errorf("dakara responded with status code %d", resp.StatusCode)
+		return nil, fmt.Errorf("kara.moe responded with status code %d", resp.StatusCode)
 	}
 
 	return resp, err
