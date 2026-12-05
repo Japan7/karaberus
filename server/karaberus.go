@@ -223,7 +223,9 @@ func RunKaraberus(app *fiber.App, api huma.API) {
 		go SyncDakaraLoop(context.Background())
 	}
 
-	go SyncMugen(context.Background())
+	// gets rate limited, need to look into it so we don’t
+	// run too many requests in one go
+	// go SyncMugen(context.Background())
 
 	listen_addr := CONFIG.Listen.Addr()
 	getLogger().Printf("Starting server on %s...\n", listen_addr)
