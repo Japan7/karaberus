@@ -292,7 +292,6 @@ type DakaraSong struct {
 	Tags          []DakaraTag          `json:"tags"`
 	Artists       []DakaraArtist       `json:"artists"`
 	Works         []DakaraSongWork     `json:"works"`
-	LyricsPreview DakaraLyricsPreview  `json:"lyrics_preview"`
 	Instrumental  InstrumentalFileType `json:"has_instrumental"`
 	DateCreated   time.Time            `json:"date_created"`
 	DateUpdated   time.Time            `json:"date_updated"`
@@ -475,15 +474,6 @@ func getLinkTypeNumber(n *uint) uint {
 }
 
 func (body DakaraSongBody) HasChanged(ref DakaraSong) bool {
-	// lyrics are truncated in the response from dakara
-	// so compare to our truncated text even if that means that we could miss an update
-	possibly_truncated_lyrics := body.Lyrics
-	if ref.LyricsPreview.Truncated {
-		if len(body.Lyrics) > len(ref.LyricsPreview.Text) {
-			possibly_truncated_lyrics = trimWhitespace(body.Lyrics[:len(ref.LyricsPreview.Text)])
-		}
-	}
-
 	tags_equal := len(body.Tags) == len(ref.Tags)
 	if tags_equal {
 		for _, tag := range body.Tags {
@@ -537,7 +527,6 @@ func (body DakaraSongBody) HasChanged(ref DakaraSong) bool {
 		body.Detail != ref.Detail ||
 		body.DetailVideo != ref.DetailVideo ||
 		ref.Instrumental.Is(body.InstrumentalFile) ||
-		possibly_truncated_lyrics != ref.LyricsPreview.Text ||
 		!tags_equal ||
 		!artists_equal ||
 		!works_equal
@@ -819,7 +808,7 @@ func SyncDakara(ctx context.Context) {
 				continue
 			}
 			new_songs++
-		} else if song_body.HasChanged(*dakara_song) {
+		} else if dakara_song.DateUpdated.Before(kara.UpdatedAt) || song_body.HasChanged(*dakara_song) {
 			// overly spammy in practice
 			// logger.Printf("kara changed\n%+v\n%+v\n", dakara_song, song_body)
 			err = dakaraUpdateSong(ctx, dakara_song, song_body)
