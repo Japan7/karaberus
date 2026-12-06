@@ -313,6 +313,8 @@ func dakaraGetSongs(ctx context.Context) (map[string]*DakaraSong, error) {
 	if err != nil {
 		return nil, err
 	}
+	getLogger().Printf("found %d songs in dakara\n", len(data))
+
 	for _, song := range data {
 		if songs[song.Filename] != nil {
     		getLogger().Printf("deleting duplicate dakara song %d (%s)", song.ID, song.Filename)
