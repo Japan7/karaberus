@@ -7,12 +7,12 @@ if [ -n "${TARGET}" ]; then
 fi
 
 IMAGE=/karaberus/image
-BUILDDIR=/karaberus/build
+BUILDDIR=/build
 
 mkdir -p ${IMAGE}/etc
 cp -r /etc/ssl ${IMAGE}/etc/
 
-meson setup --reconfigure "${BUILDDIR}" /karaberus --buildtype release -Dbuiltin_oidc_env=false -Dbuiltin_s3_env=false --strip -Dnetwork_tests=disabled --libdir lib --prefix ${IMAGE} -Db_lto=true -Db_lto_mode=thin -Db_pie=true -Dc_args=-fhardened $crossarg
+meson setup "${BUILDDIR}" /karaberus --buildtype release -Dbuiltin_oidc_env=false -Dbuiltin_s3_env=false -Dnetwork_tests=disabled --libdir lib --strip -Db_lto=true -Db_pie=true --prefix ${IMAGE} $crossarg
 [ "$1" = "--tests" ] && meson test -C "${BUILDDIR}" --verbose
 meson install -C "${BUILDDIR}" --tags runtime
 
