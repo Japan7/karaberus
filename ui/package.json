@@ -36,7 +36,7 @@
     "autoprefixer": "10.6.2",
     "daisyui": "4.12.24",
     "eslint": "10.15.0",
-    "eslint-config-prettier": "10.1.8",
+    "eslint-config-prettier": "10.1.9",
     "eslint-plugin-prettier": "5.5.7",
     "postcss": "8.5.33",
     "prettier": "3.10.1",
