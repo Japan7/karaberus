@@ -130,7 +130,7 @@ jobs:
 
       - name: Build image
         id: build-image
-        uses: redhat-actions/buildah-build@v3
+        uses: redhat-actions/buildah-build@3a51aade9afa17e5c78256bcbe2e1ee08c7b995b # v3.0.2
         with:
           platforms: ${{ matrix.config.platform }}
           image: ${{ env.IMAGE_NAME }}
