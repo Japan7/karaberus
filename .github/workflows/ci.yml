@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       skip_tests:
-        description: 'skip tests: only when needed or else I’ll break your knees'
+        description: "skip tests: only when needed or else I’ll break your knees"
         required: false
         default: false
         type: boolean
@@ -25,23 +25,22 @@ env:
   ARCHS: x86_64 aarch64
 
 jobs:
-
   test_no_native:
     if: ${{ ( github.event_name != 'pull_request' || github.event.pull_request.head.repo.id != github.repository_id ) && inputs.skip_tests == false }}
     strategy:
       fail-fast: false
       matrix:
-        os:
-          - ubuntu-26.04
-          - macos-26 # arm64
-          - windows-2025
-    runs-on: ${{ matrix.os }}
+        include:
+          - runner: ubuntu-26.04
+          - runner: macos-26 # arm64
+          - runner: windows-2025
+    runs-on: ${{ matrix.runner }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: set go env (Windows)
-        if: ${{ startsWith(matrix.os, 'windows') }}
+        if: ${{ startsWith(matrix.runner, 'windows') }}
         shell: bash
         run: |
           echo GOCACHE="D:\golang\cache" >> $GITHUB_ENV
