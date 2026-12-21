@@ -164,7 +164,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Podman login
-        uses: redhat-actions/podman-login@7719287bc958425c28c9137c5c95a2c13dae854b # v2
+        uses: redhat-actions/podman-login@7719287bc958425c28c9137c5c95a2c13dae854b # v2.0.1
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
