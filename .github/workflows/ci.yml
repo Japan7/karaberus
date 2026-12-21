@@ -108,7 +108,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: cache
-          key: build_cache_${{ matrix.config.arch }}
+          key: build_cache_${{ matrix.config.arch }}
 
       - name: Build
         run: |
@@ -152,7 +152,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
   push_manifest:
-    needs: 
+    needs:
       - build
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/master'
