@@ -47,7 +47,7 @@ jobs:
           - runner: 'macos-latest' # for Intel based macs.
             args: '--target x86_64-apple-darwin'
             target: x86_64-apple-darwin
-          - runner: 'ubuntu-22.04'
+          - runner: 'ubuntu-26.04'
             args: ''
             target: x86_64-unknown-linux-gnu
           - runner: 'windows-latest'
