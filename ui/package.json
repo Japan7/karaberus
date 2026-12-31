@@ -15,7 +15,7 @@
     "@fontsource/amaranth": "5.3.1",
     "@jellyfin/libass-wasm": "4.2.4",
     "@solid-primitives/scheduled": "1.5.4",
-    "@solid-primitives/storage": "4.4.0",
+    "@solid-primitives/storage": "4.4.3",
     "@solidjs/router": "0.16.3",
     "@tauri-apps/api": "2.12.5",
     "@tauri-apps/plugin-dialog": "2.8.4",
