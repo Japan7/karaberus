@@ -422,11 +422,11 @@ func DeleteKaraFile(ctx context.Context, input *DownloadInput) (*DeleteOutput, e
 
 	switch input.FileType {
 	case "video":
-		err = db.Model(&kara).Updates(&KaraInfoDB{UploadInfo: UploadInfo{VideoUploaded: false}}).Error
+		err = db.Model(&kara).Update("video_uploaded", false).Error
 	case "inst":
-		err = db.Model(&kara).Updates(&KaraInfoDB{UploadInfo: UploadInfo{InstrumentalUploaded: false}}).Error
+		err = db.Model(&kara).Update("instrumental_uploaded", false).Error
 	case "sub":
-		err = db.Model(&kara).Updates(&KaraInfoDB{UploadInfo: UploadInfo{SubtitlesUploaded: false}}).Error
+		err = db.Model(&kara).Update("subtitles_uploaded", false).Error
 	}
 	if err != nil {
 		return nil, err
