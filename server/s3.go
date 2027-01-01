@@ -397,3 +397,9 @@ func deleteFile(ctx context.Context, obj_name string) error {
 	client := getS3Client()
 	return client.RemoveObject(ctx, CONFIG.S3.BucketName, obj_name, minio.RemoveObjectOptions{})
 }
+
+func DeleteS3Font(ctx context.Context, id uint) error {
+	filename := getS3FontFilename(id)
+
+	return deleteFile(ctx, filename)
+}

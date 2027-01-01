@@ -61,6 +61,7 @@ func addRoutes(api huma.API) {
 	huma.Get(api, "/api/font", GetAllFonts, setSecurity(kara_ro))
 	huma.Post(api, "/api/font", UploadFont, setSecurity(kara))
 	huma.Get(api, "/api/font/{id}/download", DownloadFont, setSecurity(kara_ro))
+	huma.Delete(api, "/api/font/{id}", DeleteFont, setSecurity(kara_admin))
 
 	huma.Get(api, "/api/tags/audio", GetAudioTags, setSecurity(kara_ro))
 	huma.Get(api, "/api/tags/video", GetVideoTags, setSecurity(kara_ro))

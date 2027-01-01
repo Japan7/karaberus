@@ -105,3 +105,20 @@ func DownloadFont(ctx context.Context, input *DownloadFontInput) (*huma.StreamRe
 
 	return serveObject(filename, input.Range, font.Name)
 }
+
+type DeleteFontInput struct {
+	ID uint `path:"id" example:"1"`
+}
+
+func DeleteFont(ctx context.Context, input *DeleteFontInput) (*DeleteOutput, error) {
+	err := DeleteS3Font(ctx, input.ID)
+	if err != nil {
+		return nil, err
+	}
+
+	err = GetDB(ctx).Delete(&Font{}, input.ID).Error
+
+	out := DeleteOutput{}
+	out.Body.Deleted = "file deleted"
+	return &out, err
+}
